@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Private Grok Chat</title>
+    <!-- Include the Puter.js Library -->
+    <script src="https://js.puter.com/v2/"></script>
+    <style>
+        body { font-family: Arial, sans-serif; background: #121212; color: #fff; margin: 0; padding: 20px; display: flex; flex-direction: column; height: 90vh; }
+        #chatbox { flex: 1; border: 1px solid #333; padding: 15px; overflow-y: auto; background: #1e1e1e; border-radius: 8px; margin-bottom: 10px; }
+        .msg { margin-bottom: 12px; line-height: 1.4; }
+        .user { color: #4af; font-weight: bold; }
+        .grok { color: #fa4; font-weight: bold; }
+        #input-area { display: flex; gap: 10px; }
+        input { flex: 1; padding: 12px; border: 1px solid #444; background: #2a2a2a; color: #fff; border-radius: 6px; font-size: 16px; }
+        button { padding: 12px 24px; border: none; background: #fa4; color: #000; font-weight: bold; border-radius: 6px; cursor: pointer; }
+        button:hover { background: #e59324; }
+    </style>
+</head>
+<body>
+
+    <h2>Private Grok Chat Interface</h2>
+    <div id="chatbox"></div>
+    
+    <div id="input-area">
+        <input type="text" id="userInput" placeholder="Type your prompt here..." onkeydown="if(event.key === 'Enter') sendMessage()">
+        <button onclicksendMessage()">Send</button>
+    </div>
+
+    <script>
+        // Keep track of conversation history for continuous chat context
+        let history = [];
+
+        async function sendMessage() {
+            const inputField = document.getElementById('userInput');
+            const chatbox = document.getElementById('chatbox');
+            const prompt = inputField.value.trim();
+            
+            if (!prompt) return;
+
+            // Display user message
+            chatbox.innerHTML += `<div class="msg"><span class="user">You:</span> ${prompt}</div>`;
+            inputField.value = '';
+            chatbox.scrollTop = chatbox.scrollHeight;
+
+            // Append user intent to history
+            history.push({ role: "user", content: prompt });
+
+            // Display loading placeholder
+            const loadingId = "load-" + Date.now();
+            chatbox.innerHTML += `<div class="msg" id="${loadingId}"><span class="grok">Grok:</span> Thinking...</div>`;
+            chatbox.scrollTop = chatbox.scrollHeight;
+
+            try {
+                // Call Grok via Puter's direct integration
+                const response = await puter.ai.chat(history, { model: 'x-ai/grok-4.3' });
+                const reply = response.message.content;
+
+                // Remove loading indicator and output real text
+                document.getElementById(loadingId).remove();
+                chatbox.innerHTML += `<div class="msg"><span class="grok">Grok:</span> ${reply}</div>`;
+                
+                // Save Grok's reply to history
+                history.push({ role: "assistant", content: reply });
+
+            } catch (error) {
+                document.getElementById(loadingId).remove();
+                chatbox.innerHTML += `<div class="msg" style="color:red;"><b>Error:</b> ${error.message}</div>`;
+            }
+            
+            chatbox.scrollTop = chatbox.scrollHeight;
+        }
+    </script>
+</body>
+</html>
